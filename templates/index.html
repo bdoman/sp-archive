@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strangers Project — Archive</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      background: #f5f5f4;
+      color: #1c1917;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1c1917;
+      color: #fafaf9;
+      padding: 16px 32px;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    header h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+    header .root {
+      font-size: 12px;
+      color: #a8a29e;
+      font-family: "SF Mono", "Fira Mono", monospace;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    header .change-root {
+      font-size: 12px;
+      color: #a8a29e;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: #a8a29e;
+    }
+    header .change-root:hover { color: #fafaf9; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 32px; }
+
+    /* Setup screen */
+    .setup-card {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 8px;
+      padding: 40px;
+      max-width: 520px;
+      margin: 60px auto;
+    }
+    .setup-card h2 { font-size: 18px; margin-bottom: 8px; }
+    .setup-card p { color: #78716c; margin-bottom: 24px; line-height: 1.5; }
+    .setup-card input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d6d3d1;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: "SF Mono", monospace;
+      margin-bottom: 12px;
+    }
+    .setup-card input[type="text"]:focus { outline: 2px solid #1c1917; outline-offset: 1px; }
+
+    /* Summary bar */
+    .summary {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 6px;
+      padding: 12px 18px;
+      min-width: 110px;
+    }
+    .stat .num { font-size: 24px; font-weight: 600; line-height: 1; }
+    .stat .lbl { font-size: 11px; color: #78716c; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat.highlight .num { color: #b45309; }
+
+    /* Table */
+    .table-wrap {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid #e7e5e4;
+    }
+    .table-header h2 { font-size: 13px; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #78716c;
+      padding: 10px 16px;
+      border-bottom: 1px solid #e7e5e4;
+      background: #fafaf9;
+    }
+    td {
+      padding: 10px 16px;
+      border-bottom: 1px solid #f5f5f4;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafaf9; }
+
+    .folder-name { font-family: "SF Mono", "Fira Mono", monospace; font-size: 12px; }
+    .folder-name.inaccessible { color: #a8a29e; }
+    .year-header td { background: #f5f5f4 !important; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge.done { background: #dcfce7; color: #166534; }
+    .badge.pending { background: #f5f5f4; color: #a8a29e; }
+    .badge.offline { background: #fff7ed; color: #c2410c; }
+
+    .raw-count { font-size: 11px; color: #a8a29e; }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: #1c1917; color: #fff; }
+    .btn-primary:hover { background: #292524; }
+    .btn-primary:disabled { background: #a8a29e; cursor: not-allowed; }
+    .btn-outline {
+      background: #fff;
+      color: #1c1917;
+      border: 1px solid #d6d3d1;
+    }
+    .btn-outline:hover { background: #f5f5f4; }
+    .btn-sm { padding: 4px 10px; font-size: 11px; }
+    .btn-run-all {
+      background: #1c1917;
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-run-all:disabled { background: #a8a29e; cursor: not-allowed; }
+
+    /* Log panel */
+    #log-panel {
+      display: none;
+      margin-top: 20px;
+      background: #1c1917;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid #292524;
+    }
+    .log-header span { font-size: 12px; font-weight: 500; color: #d6d3d1; }
+    .log-header button {
+      font-size: 11px;
+      background: none;
+      border: none;
+      color: #78716c;
+      cursor: pointer;
+    }
+    .log-header button:hover { color: #d6d3d1; }
+    #log-output {
+      padding: 16px;
+      font-family: "SF Mono", "Fira Mono", monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #d6d3d1;
+      white-space: pre-wrap;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .log-running { color: #86efac; }
+    .log-done-ok { color: #4ade80; }
+    .log-done-err { color: #f87171; }
+
+    .spinner {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border: 2px solid #a8a29e;
+      border-top-color: #1c1917;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>THE STRANGERS PROJECT — ARCHIVE</h1>
+  {% if archive_root %}
+    <span class="root">{{ archive_root }}</span>
+    <button class="change-root" onclick="document.getElementById('root-form').style.display='block'">change</button>
+  {% endif %}
+</header>
+
+<div class="container">
+
+  {% if not archive_root %}
+  <!-- Setup screen -->
+  <div class="setup-card">
+    <h2>Set archive root</h2>
+    <p>Enter the path to your archive folder — the one that contains <code>archive_log.csv</code>.</p>
+    <form method="POST" action="/config">
+      <input type="text" name="archive_root" placeholder="/Users/brandon/Archive" autofocus>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:10px">Save and continue</button>
+    </form>
+  </div>
+
+  {% else %}
+
+  <!-- Hidden change-root form -->
+  <div id="root-form" style="display:none; background:#fff; border:1px solid #e7e5e4; border-radius:8px; padding:20px; margin-bottom:20px;">
+    <form method="POST" action="/config" style="display:flex; gap:8px; align-items:center;">
+      <input type="text" name="archive_root" value="{{ archive_root }}"
+             style="flex:1; padding:7px 10px; border:1px solid #d6d3d1; border-radius:5px; font-family:monospace; font-size:12px;">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('root-form').style.display='none'">Cancel</button>
+    </form>
+  </div>
+
+  <!-- Summary -->
+  {% if summary %}
+  <div class="summary">
+    <div class="stat"><div class="num">{{ summary.total }}</div><div class="lbl">Total folders</div></div>
+    <div class="stat"><div class="num">{{ summary.separated }}</div><div class="lbl">Separated</div></div>
+    <div class="stat"><div class="num">{{ summary.curated }}</div><div class="lbl">Curated</div></div>
+    <div class="stat"><div class="num">{{ summary.ingested }}</div><div class="lbl">Ingested</div></div>
+    {% if summary.needs_separation > 0 %}
+    <div class="stat highlight"><div class="num">{{ summary.needs_separation }}</div><div class="lbl">Need separation</div></div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Folder table -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <h2>Folders</h2>
+      {% if summary and summary.needs_separation > 0 %}
+      <button class="btn-run-all" id="btn-run-all" onclick="runAll()">
+        Run separation on all {{ summary.needs_separation }} eligible folders
+      </button>
+      {% endif %}
+    </div>
+
+    {% if folders_by_year %}
+    <table>
+      <thead>
+        <tr>
+          <th>Folder</th>
+          <th>Raw files</th>
+          {% for col, label in column_labels.items() %}
+          <th>{{ label }}</th>
+          {% endfor %}
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for year, year_folders in folders_by_year %}
+        <tr class="year-header">
+          <td colspan="{{ 3 + column_labels|length }}" style="background:#f5f5f4; padding:6px 16px; font-size:11px; font-weight:700; letter-spacing:0.08em; color:#78716c; border-bottom:1px solid #e7e5e4;">
+            {{ year }}
+          </td>
+        </tr>
+        {% for folder in year_folders %}
+        <tr id="row-{{ folder.folder | replace('/', '-') }}">
+          <td>
+            <span class="folder-name {% if not folder.accessible %}inaccessible{% endif %}">
+              {{ folder.folder | replace(year + '/', '') }}
+            </span>
+            {% if not folder.accessible %}
+              <span class="badge offline" style="margin-left:6px;">offline</span>
+            {% endif %}
+          </td>
+          <td class="raw-count">
+            {% if folder.accessible and folder.raw_count > 0 %}
+              {{ folder.raw_count }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          {% for col in column_labels %}
+          <td>
+            {% if folder.get(col, '') %}
+              <span class="badge done">{{ folder[col] }}</span>
+            {% else %}
+              <span class="badge pending">—</span>
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td>
+            {% if folder.stage_readiness.get('separate') %}
+              <button class="btn btn-primary btn-sm run-btn"
+                      onclick="runStage('separate', '{{ folder.folder }}', this)">
+                Separate
+              </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="padding:40px; text-align:center; color:#a8a29e;">
+      No folders found. Check your archive root path.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Log output panel -->
+  <div id="log-panel">
+    <div class="log-header">
+      <span id="log-title">Output</span>
+      <button onclick="closeLog()">✕ close</button>
+    </div>
+    <div id="log-output"></div>
+  </div>
+
+  {% endif %}
+</div>
+
+<script>
+  let activeEventSource = null;
+
+  function setRunning(isRunning) {
+    document.querySelectorAll('.run-btn, #btn-run-all').forEach(btn => {
+      btn.disabled = isRunning;
+    });
+  }
+
+  function openLog(title) {
+    const panel = document.getElementById('log-panel');
+    const output = document.getElementById('log-output');
+    document.getElementById('log-title').textContent = title;
+    output.innerHTML = '';
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function closeLog() {
+    if (activeEventSource) activeEventSource.close();
+    document.getElementById('log-panel').style.display = 'none';
+  }
+
+  function appendLog(text, cls) {
+    const output = document.getElementById('log-output');
+    const span = document.createElement('span');
+    span.className = cls || '';
+    span.textContent = text + '\n';
+    output.appendChild(span);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function runStage(stageId, folder, btn) {
+    if (activeEventSource) activeEventSource.close();
+
+    const label = folder ? `${stageId} — ${folder}` : `${stageId} — all`;
+    openLog(label);
+    setRunning(true);
+    appendLog('Starting...', 'log-running');
+
+    const url = `/run/${stageId}` + (folder ? `?folder=${encodeURIComponent(folder)}` : '');
+    activeEventSource = new EventSource(url);
+
+    activeEventSource.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (data.done) {
+        activeEventSource.close();
+        activeEventSource = null;
+        setRunning(false);
+        if (data.code === 0) {
+          appendLog('\n✓ Completed successfully.', 'log-done-ok');
+        } else {
+          appendLog(`\n✗ Exited with code ${data.code}.`, 'log-done-err');
+        }
+        // Reload page after a short delay to show updated statuses
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        appendLog(data.line);
+      }
+    };
+
+    activeEventSource.onerror = () => {
+      activeEventSource.close();
+      activeEventSource = null;
+      setRunning(false);
+      appendLog('\n✗ Connection lost.', 'log-done-err');
+    };
+  }
+
+  function runAll() {
+    runStage('separate', null, null);
+  }
+</script>
+
+</body>
+</html>
